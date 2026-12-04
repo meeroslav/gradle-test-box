@@ -19,5 +19,6 @@
   "namedInputs": {
     "default": ["{projectRoot}/**/*"],
     "production": ["default", "!{projectRoot}/src/test/**/*"]
-  }
+  },
+  "nxCloudId": "6b130ffab6a2161e5c408fc3"
 }
