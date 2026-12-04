@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  affected:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history needed for affected base/head
+
+      # Java 21 = toolchain in buildSrc java-common-conventions
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Gradle itself comes from ./gradlew (9.0.0); this adds caching
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Node needed by ./nx wrapper (no package.json in repo)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Nx installed by wrapper into .nx/installation
+      - uses: actions/cache@v4
+        with:
+          path: .nx/installation
+          key: nx-installation-${{ runner.os }}-${{ hashFiles('nx.json') }}
+
+      # Sets NX_BASE / NX_HEAD
+      - uses: nrwl/nx-set-shas@v4
+
+      - run: ./nx affected -t build test
