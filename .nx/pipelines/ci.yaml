@@ -19,25 +19,17 @@ workflows:
     init-steps:
       - name: Checkout
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/checkout/main.yaml'
-      - name: Restore Node Modules Cache
+      # No package.json/lockfile here: Nx is installed by the ./nx wrapper into .nx/installation
+      - name: Restore Nx Installation Cache
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/cache/main.yaml'
         inputs:
-          key: 'package-lock.json|yarn.lock|pnpm-lock.yaml|patches/**|.yarn/patches/**'
-          paths: 'node_modules'
-          base-branch: 'main'
-      - name: Restore Browser Binary Cache
-        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/cache/main.yaml'
-        inputs:
-          key: 'package-lock.json|yarn.lock|pnpm-lock.yaml|"browsers"'
-          paths: |
-            '../.cache/Cypress'
+          key: 'nx.json'
+          paths: '.nx/installation'
           base-branch: 'main'
       - name: Install Node
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node/main.yaml'
-      - name: Install Node Modules
-        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node-modules/main.yaml'
-      - name: Install Browsers (if needed)
-        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-browsers/main.yaml'
+      - name: Install Nx (via wrapper)
+        script: ./nx --version
       - name: Install Java
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-java-if-present/main.yaml'
     # Tasks run on main plus 3 workers like this machine.
@@ -52,4 +44,4 @@ workflows:
       # From .github/workflows/ci.yml (job affected)
       - name: 'Run affected build, test'
         script: |
-          npx nx affected -t build test
+          ./nx affected -t build test
